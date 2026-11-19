@@ -1,0 +1,16 @@
+# Build outputs from the Makefile
+fft_serial
+fft_mpi
+*.exe
+*.o
+*.dSYM/
+
+# Submission bundle
+*.zip
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
