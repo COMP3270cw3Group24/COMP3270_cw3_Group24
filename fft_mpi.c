@@ -25,10 +25,9 @@ static double complex *allocate_or_abort(size_t count) {
 /* Used for the initial input and for small reference arrays. */
 static void scatter_rows(const double complex *full, double complex *local,
                          int count) {
-    /* TODO Task 2: distribute count complex values to each rank.
-       full is valid only on rank 0. Complete the MPI_Scatter call. */
-    (void)full; (void)local; (void)count;
-    fail("TODO Task 2: complete scatter_rows");
+    /* full is only read on rank 0, so other ranks can pass NULL */
+    MPI_Scatter(full, count, MPI_C_DOUBLE_COMPLEX,
+                local, count, MPI_C_DOUBLE_COMPLEX, 0, MPI_COMM_WORLD);
 }
 
 static void distributed_transpose(const double complex *input,
@@ -36,36 +35,31 @@ static void distributed_transpose(const double complex *input,
                                   double complex *send, double complex *recv,
                                   int n, int m, int processes) {
     size_t block_count = (size_t)m*m;
-    (void)block_count; (void)n; /* Used when you complete the indices and exchange. */
     /* Each destination receives one m x m block.
        Blocks are stored by destination, then by row within each block. */
     for (int q = 0; q < processes; ++q) {
         for (int i = 0; i < m; ++i) {
             for (int j = 0; j < m; ++j) {
-                /* TODO Task 2: fill both indices, then remove this fail call.
-                   input has m rows of length n. Destination q needs its m columns. */
-                fail("TODO Task 2: complete the packing indices");
-                size_t source = 0;
-                size_t packed = 0;
+                /* Local row i, column qm+j goes to block q, row i, column j */
+                size_t source = (size_t)i*n + (size_t)q*m + j;
+                size_t packed = (size_t)q*block_count + (size_t)i*m + j;
                 send[packed] = input[source];
             }
         }
     }
 
-    /* TODO Task 2: exchange one block per destination with MPI_Alltoall.
-       Use block_count as the count per destination, not the total buffer size. */
-    fail("TODO Task 2: complete the all-to-all exchange");
+    /* The count is per destination, and each rank also sends one block to itself */
+    MPI_Alltoall(send, (int)block_count, MPI_C_DOUBLE_COMPLEX,
+                 recv, (int)block_count, MPI_C_DOUBLE_COMPLEX, MPI_COMM_WORLD);
 
     /* Received blocks are ordered by source rank.
        Place each value into a complete row of the transposed matrix. */
     for (int r = 0; r < processes; ++r) {
         for (int i = 0; i < m; ++i) {
             for (int j = 0; j < m; ++j) {
-                /* TODO Task 2: fill both indices, then remove this fail call.
-                   Block r came from source rank r. Transpose within the block. */
-                fail("TODO Task 2: complete the unpacking indices");
-                size_t received = 0;
-                size_t destination = 0;
+                /* Block r element (i, j) goes to local row j, column rm+i */
+                size_t received = (size_t)r*block_count + (size_t)i*m + j;
+                size_t destination = (size_t)j*n + (size_t)r*m + i;
                 output[destination] = recv[received];
             }
         }
@@ -74,10 +68,8 @@ static void distributed_transpose(const double complex *input,
 
 static double global_error(double local_error) {
     double error = INFINITY;
-    /* TODO Task 2: use MPI_Allreduce to find the largest local_error.
-       Each rank must receive the result. The scalar datatype is MPI_DOUBLE. */
-    (void)local_error;
-    fail("TODO Task 2: complete the global error reduction");
+    /* Every rank needs the result to agree on pass or fail */
+    MPI_Allreduce(&local_error, &error, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
     return error;
 }
 
