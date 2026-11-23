@@ -7,10 +7,7 @@ static int run_example(const char *name, const double complex *input,
                        const double complex *expected) {
     double complex data[4];
     for (int i = 0; i < 4; ++i) data[i] = input[i];
-    /* TODO Task 1: call the supplied forward FFT on data (length 4).
-       Remove the next two lines when you add your call. */
-    fprintf(stderr, "TODO Task 1: call fft1d in run_example\n");
-    return 1;
+    fft1d(data, 4);
     printf("%s:", name);
     for (int i = 0; i < 4; ++i)
         printf(" %g%+gi", creal(data[i]), cimag(data[i]));

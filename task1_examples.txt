@@ -1,0 +1,4 @@
+Constant: 4+0i 0+0i 0+0i 0+0i
+Error: 0
+Alternating: 0+0i 0+0i 4+0i 0+0i
+Error: 0
