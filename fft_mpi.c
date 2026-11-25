@@ -75,9 +75,8 @@ static double global_error(double local_error) {
 
 static double slowest_time(double local_time) {
     double elapsed = INFINITY;
-    /* TODO Task 3: use MPI_Allreduce to report the slowest rank's time. */
-    (void)local_time;
-    fail("TODO Task 3: complete the timing reduction");
+    /* The transform is complete only when the slowest rank finishes */
+    MPI_Allreduce(&local_time, &elapsed, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
     return elapsed;
 }
 
